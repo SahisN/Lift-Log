@@ -1,0 +1,44 @@
+name: Backend
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: Lift-Log-Backend
+
+env:
+  UV_LOCKED: "1"
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: Lift-Log-Backend
+      - name: Install dependencies
+        run: uv sync
+
+      # Each check runs even if an earlier one failed, so one run shows every problem.
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: uv run poe lint
+      - name: Check formatting
+        if: ${{ !cancelled() }}
+        run: uv run poe format --check
+      - name: Type check
+        if: ${{ !cancelled() }}
+        run: uv run poe typecheck
+      # The tests start their own Postgres container; the runner has Docker.
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: uv run poe test

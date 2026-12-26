@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 
-from api.routes.routers import build_router
+from api.routes.routers import build_router, openapi_tags
 from db import (
     get_container_sync_url,
     inject_engine,
@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
     await stop_testcontainer()
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(lifespan=lifespan, openapi_tags=openapi_tags)
 register_exception_handlers(app)
 _router = build_router()
 app.include_router(router=_router)

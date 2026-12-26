@@ -1,4 +1,5 @@
 from datetime import date
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 from sqlalchemy import Date, Float, ForeignKey, Integer, UniqueConstraint, text
@@ -6,6 +7,10 @@ from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
+
+if TYPE_CHECKING:
+    from .exercise_log_model import ExerciseLogModel
+    from .exercise_model import ExerciseModel
 
 
 class ExerciseProfileModel(Base):
@@ -33,9 +38,5 @@ class ExerciseProfileModel(Base):
     current_sets: Mapped[int] = mapped_column(Integer, nullable=False)
     achieved_date: Mapped[date] = mapped_column(Date, nullable=False)
 
-    exercise: Mapped["ExerciseModel"] = relationship(  # noqa: F821
-        back_populates="exercise_profiles"
-    )
-    logs: Mapped[list["ExerciseLogModel"]] = relationship(  # noqa: F821
-        back_populates="profile"
-    )
+    exercise: Mapped[ExerciseModel] = relationship(back_populates="exercise_profiles")
+    logs: Mapped[list[ExerciseLogModel]] = relationship(back_populates="profile")

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from models.exercise_model import ExerciseModel
 from models.ids import ExerciseId
 from sqlalchemy import func, select
@@ -8,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class ExerciseRepo:
-    def __init__(self, db: AsyncSession):
+    def __init__(self, db: AsyncSession) -> None:
         self._db = db
 
     async def save(self, exercise: ExerciseModel) -> ExerciseModel:
@@ -22,10 +24,10 @@ class ExerciseRepo:
             await self._db.rollback()
             raise
 
-    async def get(self, id: ExerciseId) -> ExerciseModel | None:
-        return await self._db.get(ExerciseModel, id.value)
+    async def get(self, exercise_id: ExerciseId) -> ExerciseModel | None:
+        return await self._db.get(ExerciseModel, exercise_id.value)
 
-    async def list(self, limit: int = 20, offset: int = 0) -> list[ExerciseModel]:
+    async def list(self, limit: int = 20, offset: int = 0) -> Sequence[ExerciseModel]:
         result = await self._db.execute(
             select(ExerciseModel)
             .order_by(ExerciseModel.exercise_name)
