@@ -17,36 +17,28 @@ env:
   UV_LOCKED: "1"
 
 jobs:
-  lint:
-    name: Lint
+  checks:
+    name: Checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           working-directory: Lift-Log-Backend
-      - run: uv run poe lint
+      - name: Install dependencies
+        run: uv sync
+
+      # Each check runs even if an earlier one failed, so one run shows every problem.
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: uv run poe lint
       - name: Check formatting
-        if: always()
+        if: ${{ !cancelled() }}
         run: uv run poe format --check
-
-  typecheck:
-    name: Type check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          working-directory: Lift-Log-Backend
-      - run: uv run poe typecheck
-
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          working-directory: Lift-Log-Backend
+      - name: Type check
+        if: ${{ !cancelled() }}
+        run: uv run poe typecheck
       # The tests start their own Postgres container; the runner has Docker.
-      - run: uv run poe test
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: uv run poe test
