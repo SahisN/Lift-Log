@@ -1,22 +1,23 @@
 from __future__ import annotations
 
-import typing as t
 from datetime import date
+from uuid import UUID
 
 from models.exercise_profile_model import ExerciseProfileModel
 from pydantic import BaseModel, ConfigDict
 from services.pagination_service import PaginatedData
 
 from schemas.exercise_schema import GetExerciseResponse
+from schemas.field_types import Reps, Sets, Weight
 
 
 class CreateExerciseProfileRequest(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    user_id: str
-    exercise_id: str
-    current_weight: float
-    current_reps: int
-    current_sets: int
+    user_id: UUID
+    exercise_id: UUID
+    current_weight: Weight
+    current_reps: Reps
+    current_sets: Sets
     achieved_date: date
 
 
@@ -43,7 +44,7 @@ class GetExerciseProfileResponse(BaseModel):
             current_reps=exercise_profile.current_reps,
             current_sets=exercise_profile.current_sets,
             achieved_date=exercise_profile.achieved_date,
-            exercise=exercise_profile.exercise,
+            exercise=GetExerciseResponse.from_model(exercise_profile.exercise),
         )
 
 

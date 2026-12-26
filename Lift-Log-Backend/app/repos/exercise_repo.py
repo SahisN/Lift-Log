@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from models.exercise_model import ExerciseModel
 from models.ids import ExerciseId
 from sqlalchemy import func, select
@@ -25,7 +27,7 @@ class ExerciseRepo:
     async def get(self, exercise_id: ExerciseId) -> ExerciseModel | None:
         return await self._db.get(ExerciseModel, exercise_id.value)
 
-    async def list(self, limit: int = 20, offset: int = 0) -> list[ExerciseModel]:
+    async def list(self, limit: int = 20, offset: int = 0) -> Sequence[ExerciseModel]:
         result = await self._db.execute(
             select(ExerciseModel)
             .order_by(ExerciseModel.exercise_name)

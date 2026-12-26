@@ -40,5 +40,10 @@ class ProfileId(BaseId):
 
 
 @dataclass(frozen=True, init=False)
+class ExerciseLogId(BaseId):
+    pass
+
+
+@dataclass(frozen=True, init=False)
 class UserId(BaseId):
     pass

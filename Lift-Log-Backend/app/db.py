@@ -4,8 +4,9 @@ from pathlib import Path
 
 from deps import inject_app_settings
 from fastapi import Depends
-from sqlalchemy.engine import make_url
+from sqlalchemy.engine import URL, make_url
 from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
@@ -28,7 +29,7 @@ def _start_testcontainer() -> str:
             "Failed to start Postgres testcontainer. Is Docker running? check (`docker ps`)"
         ) from exec
 
-    raw_url: str = make_url(_container.get_connection_url())
+    raw_url: URL = make_url(_container.get_connection_url())
     async_url = raw_url.set(drivername="postgresql+asyncpg")
     sync_url = raw_url.set(drivername="postgresql+psycopg")
 
@@ -44,7 +45,7 @@ def get_container_sync_url() -> str | None:
 
 
 @lru_cache
-def inject_engine() -> None:
+def inject_engine() -> AsyncEngine:
     settings = inject_app_settings()
     url = settings.secrets.async_database_url.get_secret_value()
     if not url:

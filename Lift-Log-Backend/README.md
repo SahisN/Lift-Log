@@ -78,7 +78,7 @@ docker compose -f ../Lift-Log-DB/Alembic-migration-DB/docker-compose.yml down
 
 This Compose database keeps its data in memory (tmpfs), so it starts empty every time.
 
-When you add a new model, import it in `app/alembic/env.py` too, or autogenerate won't see it.
+When you add a new model, import it in `app/models/__init__.py` and add it to `__all__` there, or autogenerate won't see it.
 
 ## Configuration
 
@@ -105,10 +105,38 @@ app/
 
 A request goes **route → service → repo → database**. The routes, services and repos are wired together with FastAPI `Depends`, in `repos/deps/wiring.py` and `services/deps/wiring.py`. Each request gets one database session, which is committed when the request succeeds and rolled back when it raises an error.
 
-## Linting
+## Exercise logs
 
-Ruff is configured in `pyproject.toml` but isn't a project dependency, so run it through `uvx`:
+Each workout is a row in a profile's history. The history feeds the progress graph; the profile shows the most recent workout.
+
+- **Logging a workout updates the profile**, even if it was lighter than the last one.
+- **A workout added late** (dated before the one the profile shows) is saved to the history but doesn't change the profile.
+- **Creating a profile** also saves its starting numbers as the first log.
+- **Editing or deleting a log** makes the profile show whichever log is now the latest. A profile's only log can't be deleted (409).
+- Weight must be 0 or more (0 for bodyweight), and reps and sets at least 1.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /api/v1/exercise-log/create` | Log a workout |
+| `PATCH /api/v1/exercise-log/update` | Change a log's weight, reps, sets or date; fields left out stay the same |
+| `POST /api/v1/exercise-log/delete` | Delete a log |
+| `GET /api/v1/exercise-log/logs` | A profile's logs between `start_date` and `end_date` (both included), oldest first |
+
+Update and delete take `log_id` and `user_id` in the request body.
+
+## Tasks
+
+Shortcuts for common commands, defined under `[tool.poe.tasks]` in `pyproject.toml` and run with [Poe the Poet](https://poethepoet.natn.io/):
 
 ```bash
-uvx ruff check app
+uv run poe dev       # run the API with auto-reload
+uv run poe test      # run the tests (Docker must be running)
+uv run poe format    # format the code with Ruff
+uv run poe lint      # check for lint errors with Ruff
+uv run poe fix       # fix lint errors that are safe to fix
+uv run poe typecheck # check types with ty
 ```
+
+Extra arguments are passed on to the command, e.g. `uv run poe format --check`. Run `uv run poe` to list the tasks.
+
+On pull requests to `main` and pushes to `main`, GitHub Actions runs the lint, format, type and test checks (`.github/workflows/backend.yml` in the repository root).
